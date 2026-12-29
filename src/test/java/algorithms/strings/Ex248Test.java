@@ -630,6 +630,52 @@ class Ex248Test {
         assertEquals("Wher ar you?", Ex248.all("Where are you?"));
         assertEquals("Pleas kom her", Ex248.all("Please come here"));
         assertEquals("I si thri tris", Ex248.all("I see three trees"));
+
+        // === Множественные 'c' ===
+        assertEquals("k", Ex248.all("ccc"));
+        assertEquals("K", Ex248.all("Ccc"));
+        assertEquals("K", Ex248.all("Cccc"));
+
+        // === ckk и варианты ===
+        assertEquals("k", Ex248.all("ckk"));
+        assertEquals("K", Ex248.all("Ckk"));
+        assertEquals("k", Ex248.all("ckckck"));
+        assertEquals("K", Ex248.all("Ckckck"));
+
+        // === "th" без изменений (не артикль) ===
+        assertEquals("th", Ex248.all("th"));
+        assertEquals("Th", Ex248.all("Th"));
+
+        // === Ck + другие буквы ===
+        assertEquals("ka", Ex248.all("cka"));
+        assertEquals("Ka", Ex248.all("Cka"));
+        assertEquals("K kat", Ex248.all("Ck cat"));
+
+        // === Слова, похожие на артикли после year3, но не артикли ===
+        assertEquals("a", Ex248.all("ae"));      // ae -> a (REMOVED_E), не артикль
+        assertEquals("a", Ex248.all("aae"));     // aae -> ae -> a, не артикль
+        assertEquals("thes", Ex248.all("these")); // these -> thes, не "th"
+        assertEquals("then", Ex248.all("thene")); // thene -> then, не "th"
+
+        // === Артикли в скобках ===
+        assertEquals("()", Ex248.all("(the)"));
+        assertEquals("()", Ex248.all("(a)"));
+        assertEquals("()", Ex248.all("(an)"));
+        assertEquals("( kat)", Ex248.all("(a cat)"));
+
+        // === Апостроф в начале/конце слова ===
+        assertEquals("'helo", Ex248.all("'hello"));
+        assertEquals("helo'", Ex248.all("hello'"));
+
+        // === c в конце слова ===
+        assertEquals("abk", Ex248.all("abc"));
+        assertEquals("Abk", Ex248.all("Abc"));
+        assertEquals("trak", Ex248.all("track"));
+
+        // === Цепочка преобразований ci/ce ===
+        assertEquals("nis", Ex248.all("nice"));    // nice -> nise -> nis
+        assertEquals("fas", Ex248.all("face"));    // face -> fase -> fas
+        assertEquals("Sity", Ex248.all("City"));   // City -> Sity
     }
 
     /**
@@ -784,6 +830,71 @@ class Ex248Test {
     }
 
     /**
+     * Тесты из обсуждения на ACMP (WA 10 - пробелы)
+     */
+    @Test
+    void wa10SpaceTests() {
+        // Главный контрпример из обсуждения: "A the an" → "" (не пробел!)
+        assertEquals("", Ex248.all("A the an"));
+        assertEquals("", Ex248.all("a the an"));
+        assertEquals("", Ex248.all("The A An"));
+
+        // Артикли в разных позициях
+        assertEquals("kat", Ex248.all("a cat"));
+        assertEquals("kat", Ex248.all("the cat"));
+        assertEquals("kat", Ex248.all("an cat"));
+        assertEquals("kat", Ex248.all("cat a"));
+        assertEquals("kat", Ex248.all("cat the"));
+        assertEquals("kat", Ex248.all("cat an"));
+
+        // Множественные артикли - пробелы должны схлопываться
+        assertEquals("x y", Ex248.all("x a y"));
+        assertEquals("x y", Ex248.all("x the y"));
+        assertEquals("x y", Ex248.all("x an y"));
+        assertEquals("x y", Ex248.all("x a the y"));
+        assertEquals("x y", Ex248.all("x a the an y"));
+
+        // Артикли со знаками препинания
+        assertEquals(",", Ex248.all(",the"));
+        assertEquals(",", Ex248.all("the,"));
+        assertEquals(",", Ex248.all(",a"));
+        assertEquals(",", Ex248.all("a,"));
+        assertEquals(",,", Ex248.all(",a,"));
+        assertEquals(",,", Ex248.all(",the,"));
+
+        // Без лишних пробелов в результате
+        assertEquals("x", Ex248.all("x a"));
+        assertEquals("x", Ex248.all("a x"));
+        assertEquals("x", Ex248.all("x the"));
+        assertEquals("x", Ex248.all("the x"));
+    }
+
+    /**
+     * Ключевые тесты из обсуждения ACMP
+     */
+    @Test
+    void keyTestsFromDiscussion() {
+        // Papa Ckeks → Papa Keks (WA 20 - Ck → K)
+        assertEquals("Papa Keks", Ex248.all("Papa Ckeks"));
+
+        // iee и uoo - рекурсивное удаление удвоений
+        assertEquals("i", Ex248.all("iee"));     // iee → ii → i
+        assertEquals("u", Ex248.all("uoo"));     // uoo → uu → u
+
+        // Eee, Ooo, Oooo - с заглавными
+        assertEquals("I", Ex248.all("Eee"));     // Eee → Ie → I
+        assertEquals("Uo", Ex248.all("Ooo"));    // Ooo → Uo
+        assertEquals("U", Ex248.all("Oooo"));    // Oooo → Uu → U
+
+        // cofe → kof (c→k, e удаляется)
+        assertEquals("kof", Ex248.all("cofe"));
+
+        // Цепочки удвоений
+        assertEquals("i", Ex248.all("ieee"));    // ieee → ii → i
+        assertEquals("uo", Ex248.all("uooo"));   // uooo → uuo → uo
+    }
+
+    /**
      * Тесты из комментариев к задаче (WA 7, WA 10, WA 12)
      */
     @Test
@@ -840,5 +951,49 @@ class Ex248Test {
         assertEquals("", Ex248.all(""));               // пустая строка
         assertEquals("", Ex248.all(" "));              // один пробел
         assertEquals("", Ex248.all("  "));             // два пробела
+    }
+
+    /**
+     * Дополнительные тесты для полного покрытия
+     */
+    @Test
+    void additionalCoverage() {
+        // Слова с 'c' в разных позициях
+        assertEquals("sirkl", Ex248.all("circle"));
+        assertEquals("Sirkl", Ex248.all("Circle"));
+        assertEquals("aksept", Ex248.all("accept"));
+        assertEquals("akses", Ex248.all("access"));
+        assertEquals("okur", Ex248.all("occur"));
+
+        // Удвоения в разных позициях
+        assertEquals("bif", Ex248.all("beef"));
+        assertEquals("rut", Ex248.all("root"));
+        assertEquals("flur", Ex248.all("floor"));
+        assertEquals("dur", Ex248.all("door"));
+        assertEquals("wul", Ex248.all("wool"));
+
+        // Комбинации year1 + year2
+        assertEquals("sukses", Ex248.all("success"));
+        assertEquals("Sukses", Ex248.all("Success"));
+        assertEquals("sokser", Ex248.all("soccer"));
+
+        // Проверка что артикли не удаляются если слово изменено
+        assertEquals("a", Ex248.all("aa"));
+        assertEquals("A", Ex248.all("Aa"));
+        assertEquals("an", Ex248.all("ann"));
+        assertEquals("An", Ex248.all("Ann"));
+        assertEquals("th", Ex248.all("thh"));
+        assertEquals("Th", Ex248.all("Thh"));
+
+        // Сложные предложения
+        assertEquals("kakao and kofi", Ex248.all("cacao and coffee"));
+        assertEquals("Kakao And Kofi", Ex248.all("Cacao And Coffee"));
+
+        // Примеры из условия
+        assertEquals("suksess", Ex248.year1("success").get());
+        assertEquals("kk", Ex248.year1("cck").get());
+        assertEquals("uo", Ex248.year2(new Ex248.WordInProcess(new StringBuilder("ooo"), java.util.EnumSet.noneOf(Ex248.WordFlag.class))).get());
+        assertEquals("u", Ex248.year2(new Ex248.WordInProcess(new StringBuilder("oou"), java.util.EnumSet.noneOf(Ex248.WordFlag.class))).get());
+        assertEquals("i", Ex248.year2(new Ex248.WordInProcess(new StringBuilder("iee"), java.util.EnumSet.noneOf(Ex248.WordFlag.class))).get());
     }
 }
