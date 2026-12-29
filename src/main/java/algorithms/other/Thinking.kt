@@ -2,7 +2,6 @@ package algorithms.other
 
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
-import java.util.concurrent.locks.ReentrantLock
 import kotlin.random.Random
 
 /**
@@ -26,7 +25,7 @@ object Thinking {
     val fils: ExecutorService = Executors.newFixedThreadPool(N)
 
     // 5 вилок
-    val forks = Array(N) { ReentrantLock() }
+    val forks = Array(N) { Any() }
 
     @JvmStatic
     fun main(args: Array<String>) {
@@ -36,17 +35,11 @@ object Thinking {
                 val id = phil.id
                 while (true) {
                     println("[$id] Try leftFork: ${phil.leftFork}")
-                    forks[phil.leftFork].lockInterruptibly()
-                    try {
-                        println("[$id] Try rightFork: ${phil.rightFork}")
-                        forks[phil.rightFork].lockInterruptibly()
-                        try {
+                    synchronized(forks[phil.leftFork]) {
+                        println("[$id] Try leftFork: ${phil.rightFork}")
+                        synchronized(forks[phil.rightFork]) {
                             phil.eat()
-                        } finally {
-                            forks[phil.rightFork].unlock()
                         }
-                    } finally {
-                        forks[phil.leftFork].unlock()
                     }
                     phil.think()
                 }
@@ -59,20 +52,20 @@ object Thinking {
 // Философы - N потоков (или задач), каждый знает свой индекс i</br>
 // Вилки философа i - forks[i] и forks[(i+1) % N]</br>
 class Philosophy(val id: Int) {
-    val leftFork = id
-    val rightFork = (id + 1) % N
+    val leftFork = if (id == 0) 1 % N else id
+    val rightFork = if (id == 0) 0 else (id + 1) % N
     var countReading = 0
     var countEating = 0
 
     fun eat() {
         println("[$id] eating...")
         countEating += 1
-        Thread.sleep(Random.nextLong(0, 1_000))
+        Thread.sleep(Random.nextLong(0, 100))
     }
 
     fun think() {
         println("[$id] thinking...")
         countReading += 1
-        Thread.sleep(Random.nextLong(0, 1_000))
+        Thread.sleep(Random.nextLong(0, 100))
     }
 }
