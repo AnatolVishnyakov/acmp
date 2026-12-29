@@ -36,7 +36,7 @@ object Thinking {
                 while (true) {
                     println("[$id] Try leftFork: ${phil.leftFork}")
                     synchronized(forks[phil.leftFork]) {
-                        println("[$id] Try leftFork: ${phil.rightFork}")
+                        println("[$id] Try rightFork: ${phil.rightFork}")
                         synchronized(forks[phil.rightFork]) {
                             phil.eat()
                         }
