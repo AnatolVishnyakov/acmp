@@ -23,13 +23,17 @@ internal const val N = 5
 // 5 философов
 val fils: ExecutorService = Executors.newFixedThreadPool(N)
 
-internal val maxTime = 20_000
+internal val maxTime = 5_000
     .also { println("Timer: $it") }
 
 private object Thinking {
     @JvmStatic
     fun main(args: Array<String>) {
         println("Philosophers: $N")
+        if (N < 2) {
+            println("Philosophers: Maximum number is less than 1")
+            return
+        }
         for (i in 0..<N) {
 //            PhilosopherV1(i).run()
             PhilosopherV2(i).run()
