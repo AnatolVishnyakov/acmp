@@ -1,6 +1,5 @@
 package algorithms.other.philosopher
 
-import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 import kotlin.random.Random
@@ -8,7 +7,10 @@ import kotlin.random.Random
 class PhilosopherV2(val id: Int) {
     companion object {
         // 5 вилок
-        private val forksV2 = Array(N) { ReentrantLock() }
+        private val forksV2 = Array(N) {
+            // fair = true решает проблему голодания
+            ReentrantLock(true)
+        }
     }
 
     private val leftFork = if (id == 0) 1 else id
@@ -18,18 +20,14 @@ class PhilosopherV2(val id: Int) {
 
     fun eat() {
         countEating += 1
-        Thread.sleep(Random.nextLong(0, 10))
+//        Thread.sleep(Random.nextLong(0, 10))
     }
 
     fun think() {
         countThinking += 1
-        Thread.sleep(Random.nextLong(0, 10))
+//        Thread.sleep(Random.nextLong(0, 10))
     }
 
-    /**
-     * Проблемы:
-     * - Голодание философов.
-     */
     fun run() {
         fils.execute {
             val start = System.currentTimeMillis()
