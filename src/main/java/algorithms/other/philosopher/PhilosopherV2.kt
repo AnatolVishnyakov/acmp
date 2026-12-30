@@ -20,22 +20,18 @@ class PhilosopherV2(val id: Int) {
 
     fun eat() {
         countEating += 1
-//        Thread.sleep(Random.nextLong(0, 10))
+        Thread.sleep(Random.nextLong(0, 10))
     }
 
     fun think() {
         countThinking += 1
-//        Thread.sleep(Random.nextLong(0, 10))
+        Thread.sleep(Random.nextLong(0, 10))
     }
 
     fun run() {
         fils.execute {
             val start = System.currentTimeMillis()
             while (true) {
-                if (System.currentTimeMillis() - start > maxTime) {
-                    println("""::[$id]:: eating: $countEating thinking: $countThinking""")
-                    break
-                }
                 val lf = forksV2[leftFork]
                 val rf = forksV2[rightFork]
 
@@ -45,6 +41,11 @@ class PhilosopherV2(val id: Int) {
                     }
                 }
                 think()
+
+                if (System.currentTimeMillis() - start > maxTime) {
+                    println("""::[$id]:: eating: $countEating thinking: $countThinking""")
+                    break
+                }
             }
         }
     }
