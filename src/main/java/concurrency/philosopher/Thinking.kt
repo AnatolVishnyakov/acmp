@@ -1,4 +1,4 @@
-package algorithms.concurrency.philosopher
+package concurrency.philosopher
 
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
