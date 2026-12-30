@@ -1,4 +1,4 @@
-package algorithms.other.philosopher
+package algorithms.concurrency.philosopher
 
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock

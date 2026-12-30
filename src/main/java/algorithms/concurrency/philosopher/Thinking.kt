@@ -1,8 +1,7 @@
-package algorithms.other.philosopher
+package algorithms.concurrency.philosopher
 
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
-import kotlin.random.Random
 
 /**
  * Задача об обедающих философах была придумана Э. У. Дейкстрой, пионером конкурентности,

@@ -1,4 +1,4 @@
-package algorithms.other.philosopher
+package algorithms.concurrency.philosopher
 
 import kotlin.random.Random
 
