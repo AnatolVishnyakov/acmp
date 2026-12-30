@@ -1,6 +1,5 @@
-package concurrency.ch2.counter
+package concurrency.ch2.counter.v1
 
-import concurrency.ch2.counter.v1.Counter
 import org.jetbrains.kotlinx.lincheck.annotations.Operation
 import org.jetbrains.kotlinx.lincheck.check
 import org.jetbrains.kotlinx.lincheck.strategy.managed.modelchecking.ModelCheckingOptions
