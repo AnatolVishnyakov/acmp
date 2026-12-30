@@ -2,6 +2,7 @@ package algorithms.other
 
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.locks.ReentrantLock
 import kotlin.random.Random
 
 /**
@@ -24,14 +25,19 @@ const val N = 5
 val fils: ExecutorService = Executors.newFixedThreadPool(N)
 
 // 5 вилок
-val forks = Array(N) { Any() }
+val forksV1 = Array(N) { Any() }
+val forksV2 = Array(N) { ReentrantLock() }
+
+val maxTime = Random.nextLong(10_000)
+    .also { println("Timer: $it") }
 
 object Thinking {
     @JvmStatic
     fun main(args: Array<String>) {
         for (i in 0..<N) {
             val phil = Philosopher(i)
-            phil.runV1()
+//            phil.runV1()
+            phil.runV2()
         }
         fils.shutdown()
     }
@@ -60,17 +66,39 @@ class Philosopher(val id: Int) {
     fun runV1() {
         fils.execute {
             val start = System.currentTimeMillis()
-            val maxTime = Random.nextLong(1000)
-            println("Timer: $maxTime")
             while (true) {
                 if (System.currentTimeMillis() - start > maxTime) {
                     println("""::[$id]:: eating: $countEating thinking: $countReading""")
                     break
                 }
-                synchronized(forks[leftFork]) {
-                    synchronized(forks[rightFork]) {
+                synchronized(forksV1[leftFork]) {
+                    synchronized(forksV1[rightFork]) {
                         eat()
                     }
+                }
+                think()
+            }
+        }
+    }
+
+    /**
+     * Проблемы:
+     * - Голодание философов.
+     */
+    fun runV2() {
+        fils.execute {
+            val start = System.currentTimeMillis()
+            while (true) {
+                if (System.currentTimeMillis() - start > maxTime) {
+                    println("""::[$id]:: eating: $countEating thinking: $countReading""")
+                    break
+                }
+                val lock = forksV2[id]
+                lock.lock()
+                try {
+                    eat()
+                } finally {
+                    lock.unlock()
                 }
                 think()
             }
