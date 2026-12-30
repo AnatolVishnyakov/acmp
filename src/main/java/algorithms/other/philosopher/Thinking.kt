@@ -29,6 +29,7 @@ internal val maxTime = 20_000
 private object Thinking {
     @JvmStatic
     fun main(args: Array<String>) {
+        println("Philosophers: $N")
         for (i in 0..<N) {
 //            PhilosopherV1(i).run()
             PhilosopherV2(i).run()
