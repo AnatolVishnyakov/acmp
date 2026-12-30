@@ -3,6 +3,7 @@ package algorithms.other
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 import kotlin.random.Random
 
 /**
@@ -19,19 +20,19 @@ import kotlin.random.Random
  * Если философу удалось взять обе палочки, он может некоторое время есть.
  * Закончив есть, он кладёт палочки и снова начинает размышлять.
  * */
-const val N = 5
+private const val N = 5
 
 // 5 философов
-val fils: ExecutorService = Executors.newFixedThreadPool(N)
+private val fils: ExecutorService = Executors.newFixedThreadPool(N)
 
 // 5 вилок
-val forksV1 = Array(N) { Any() }
-val forksV2 = Array(N) { ReentrantLock() }
+private val forksV1 = Array(N) { Any() }
+private val forksV2 = Array(N) { ReentrantLock() }
 
-val maxTime = Random.nextLong(10_000)
+private val maxTime = Random.nextLong(10_000)
     .also { println("Timer: $it") }
 
-object Thinking {
+private object Thinking {
     @JvmStatic
     fun main(args: Array<String>) {
         for (i in 0..<N) {
@@ -46,7 +47,7 @@ object Thinking {
 class Philosopher(val id: Int) {
     private val leftFork = if (id == 0) 1 else id
     private val rightFork = if (id == 0) 0 else (id + 1) % N
-    private var countReading = 0
+    private var countThinking = 0
     private var countEating = 0
 
     fun eat() {
@@ -55,7 +56,7 @@ class Philosopher(val id: Int) {
     }
 
     fun think() {
-        countReading += 1
+        countThinking += 1
         Thread.sleep(Random.nextLong(0, 10))
     }
 
@@ -68,7 +69,7 @@ class Philosopher(val id: Int) {
             val start = System.currentTimeMillis()
             while (true) {
                 if (System.currentTimeMillis() - start > maxTime) {
-                    println("""::[$id]:: eating: $countEating thinking: $countReading""")
+                    println("""::[$id]:: eating: $countEating thinking: $countThinking""")
                     break
                 }
                 synchronized(forksV1[leftFork]) {
@@ -90,15 +91,13 @@ class Philosopher(val id: Int) {
             val start = System.currentTimeMillis()
             while (true) {
                 if (System.currentTimeMillis() - start > maxTime) {
-                    println("""::[$id]:: eating: $countEating thinking: $countReading""")
+                    println("""::[$id]:: eating: $countEating thinking: $countThinking""")
                     break
                 }
-                val lock = forksV2[id]
-                lock.lock()
-                try {
-                    eat()
-                } finally {
-                    lock.unlock()
+                forksV2[leftFork].withLock {
+                    forksV2[rightFork].withLock {
+                        eat()
+                    }
                 }
                 think()
             }
