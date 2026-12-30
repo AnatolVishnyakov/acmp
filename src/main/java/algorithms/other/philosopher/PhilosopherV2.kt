@@ -20,12 +20,12 @@ class PhilosopherV2(val id: Int) {
 
     fun eat() {
         countEating += 1
-        Thread.sleep(Random.nextLong(0, 10))
+        Thread.sleep(Random.nextLong(0, 5))
     }
 
     fun think() {
         countThinking += 1
-        Thread.sleep(Random.nextLong(0, 10))
+        Thread.sleep(Random.nextLong(0, 5))
     }
 
     fun run() {

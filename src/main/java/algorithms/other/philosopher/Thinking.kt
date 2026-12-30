@@ -23,7 +23,7 @@ internal const val N = 5
 // 5 философов
 val fils: ExecutorService = Executors.newFixedThreadPool(N)
 
-internal val maxTime = Random.nextLong(10_000)
+internal val maxTime = 20_000
     .also { println("Timer: $it") }
 
 private object Thinking {
