@@ -94,8 +94,11 @@ class Philosopher(val id: Int) {
                     println("""::[$id]:: eating: $countEating thinking: $countThinking""")
                     break
                 }
-                forksV2[leftFork].withLock {
-                    forksV2[rightFork].withLock {
+                val lf = forksV2[leftFork]
+                val rf = forksV2[rightFork]
+
+                lf.withLock {
+                    rf.withLock {
                         eat()
                     }
                 }
