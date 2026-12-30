@@ -2,7 +2,7 @@ package algorithms.other.philosopher
 
 import kotlin.random.Random
 
-// Проблема - голодание философов.
+// Проблема: голодание философов
 class PhilosopherV1(val id: Int) {
     companion object {
         // 5 вилок
