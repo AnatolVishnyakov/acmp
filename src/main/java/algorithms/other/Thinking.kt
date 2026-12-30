@@ -32,11 +32,16 @@ object Thinking {
         for (i in 0..<N) {
             val phil = Philosophy(i)
             fils.execute {
+                val start = System.currentTimeMillis()
                 val id = phil.id
                 while (true) {
-                    println("[$id] Try leftFork: ${phil.leftFork}")
+                    if (System.currentTimeMillis() - start > 5_000) {
+                        println("[$id] reading: ${phil.countReading} eating: ${phil.countEating}")
+                        break
+                    }
+//                    println("[$id] Try leftFork: ${phil.leftFork}")
                     synchronized(forks[phil.leftFork]) {
-                        println("[$id] Try rightFork: ${phil.rightFork}")
+//                        println("[$id] Try rightFork: ${phil.rightFork}")
                         synchronized(forks[phil.rightFork]) {
                             phil.eat()
                         }
@@ -45,6 +50,7 @@ object Thinking {
                 }
             }
         }
+        fils.shutdown()
     }
 }
 
@@ -52,20 +58,20 @@ object Thinking {
 // Философы - N потоков (или задач), каждый знает свой индекс i</br>
 // Вилки философа i - forks[i] и forks[(i+1) % N]</br>
 class Philosophy(val id: Int) {
-    val leftFork = if (id == 0) 1 % N else id
+    val leftFork = if (id == 0) 1 else id
     val rightFork = if (id == 0) 0 else (id + 1) % N
     var countReading = 0
     var countEating = 0
 
     fun eat() {
-        println("[$id] eating...")
+//        println("[$id] eating...")
         countEating += 1
-        Thread.sleep(Random.nextLong(0, 100))
+        Thread.sleep(Random.nextLong(0, 10))
     }
 
     fun think() {
-        println("[$id] thinking...")
+//        println("[$id] thinking...")
         countReading += 1
-        Thread.sleep(Random.nextLong(0, 100))
+        Thread.sleep(Random.nextLong(0, 10))
     }
 }
